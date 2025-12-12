@@ -62,6 +62,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const checkBtn = document.getElementById('check-btn');
     const resultsContainer = document.getElementById('results');
     const shuffleBtn = document.getElementById('shuffleBtn');
+    let learnedSet = new Set();
+
 
 
     shuffleBtn.addEventListener('click', () => {
@@ -76,18 +78,44 @@ document.addEventListener('DOMContentLoaded', () => {
      * Создает начальный набор переворачиваемых карточек для обучения.
      */
     function createLearningCards() {
-        const shuffledData = [...softwareData].sort(() => Math.random() - 0.5);
-        shuffledData.forEach(item => {
-            const card = document.createElement('div');
-            card.classList.add('card');
-            card.innerHTML = `
-                <div class="card-face card-front">${item.name}</div>
-                <div class="card-face card-back"><h3>${item.type}</h3></div>
-            `;
-            card.addEventListener('click', () => card.classList.toggle('is-flipped'));
-            learnContainer.appendChild(card);
+    const shuffledData = [...softwareData].sort(() => Math.random() - 0.5);
+
+    shuffledData.forEach(item => {
+
+        // Если карточка изучена — пропускаем
+        if (learnedSet.has(item.name)) return;
+
+        const card = document.createElement('div');
+        card.classList.add('card');
+
+        card.innerHTML = `
+            <div class="card-face card-front">
+                ${item.name}
+                <button class="learned-btn">X</button>
+            </div>
+            <div class="card-face card-back">
+                <h3>${item.type}</h3>
+            </div>
+        `;
+
+        // Переворот при клике
+        card.addEventListener('click', (e) => {
+            if (!e.target.classList.contains('learned-btn')) {
+                card.classList.toggle('is-flipped');
+            }
         });
-    }
+
+        // Кнопка "Изучено"
+        card.querySelector('.learned-btn').addEventListener('click', (e) => {
+            e.stopPropagation();
+            learnedSet.add(item.name);
+            card.remove();
+        });
+
+        learnContainer.appendChild(card);
+    });
+}
+
 
     function initializeTest() {
     // Скрыть область обучения и показать область теста
